@@ -1,0 +1,133 @@
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif;}
+
+:root{
+ --bg:linear-gradient(135deg,#4facfe,#00f2fe);
+ --card:rgba(255,255,255,0.18);
+ --text:#fff;
+}
+
+body.dark{
+ --bg:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+ --card:rgba(0,0,0,0.35);
+}
+
+body{
+ height:100vh;
+ background:var(--bg);
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ color:var(--text);
+ transition:.4s;
+ overflow:hidden;
+}
+
+.app{
+ width:420px;
+ height:600px;
+ padding:18px;
+ border-radius:28px;
+ backdrop-filter:blur(30px);
+ background:var(--card);
+ box-shadow:0 25px 45px rgba(0,0,0,.35);
+ display:flex;
+ flex-direction:column;
+}
+
+.header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:12px;
+}
+
+.themeBtn{
+ border:none;
+ background:#ffffff22;
+ color:#fff;
+ padding:6px 12px;
+ border-radius:12px;
+ cursor:pointer;
+}
+
+.searchBox{
+ display:flex;
+ gap:10px;
+ margin-bottom:10px;
+}
+
+input{
+ flex:1;
+ padding:10px;
+ border:none;
+ border-radius:12px;
+ outline:none;
+}
+
+.searchBtn{
+ border:none;
+ background:#ffffff22;
+ color:#fff;
+ padding:10px 14px;
+ border-radius:12px;
+ cursor:pointer;
+}
+
+#weatherBox{
+ flex:1;
+ overflow-y:auto;
+ padding-right:6px;
+ scroll-behavior:smooth;
+ scrollbar-width:none;
+}
+
+#weatherBox::-webkit-scrollbar{display:none;}
+
+.current{text-align:center;}
+.temp{font-size:50px;font-weight:bold;}
+
+.hourly{
+ margin-top:15px;
+ display:flex;
+ gap:10px;
+ overflow-x:auto;
+ padding-bottom:5px;
+ scrollbar-width:none;
+}
+
+.hourly::-webkit-scrollbar{display:none;}
+
+.hour{
+ min-width:70px;
+ text-align:center;
+ padding:10px;
+ border-radius:16px;
+ background:#ffffff12;
+ backdrop-filter:blur(10px);
+ transition:.2s;
+}
+
+.hour:hover{
+ background:#ffffff22;
+ transform:translateY(-2px);
+}
+
+.daily{margin-top:15px;}
+
+.day{
+ display:flex;
+ justify-content:space-between;
+ padding:10px 4px;
+ border-bottom:1px solid #ffffff18;
+}
+
+.loader{
+ width:35px;height:35px;
+ border-radius:50%;
+ border:4px solid #fff3;
+ border-top:4px solid #fff;
+ margin:20px auto;
+ animation:spin 1s linear infinite;
+}
+
+@keyframes spin{100%{transform:rotate(360deg);}}

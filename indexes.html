@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Weather</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif;}
+
+:root{
+ --bg:linear-gradient(135deg,#4facfe,#00f2fe);
+ --card:rgba(255,255,255,0.18);
+ --text:#fff;
+}
+
+body.dark{
+ --bg:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+ --card:rgba(0,0,0,0.35);
+}
+
+body{
+ height:100vh;
+ background:var(--bg);
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ color:var(--text);
+ transition:.4s;
+ overflow:hidden;
+}
+
+/* ===== APP CARD ===== */
+.app{
+ width:420px;
+ height:600px;
+ padding:18px;
+ border-radius:28px;
+ backdrop-filter:blur(30px);
+ background:var(--card);
+ box-shadow:0 25px 45px rgba(0,0,0,.35);
+ display:flex;
+ flex-direction:column;
+}
+
+/* ===== HEADER ===== */
+.header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:12px;
+}
+
+.themeBtn{
+ border:none;
+ background:#ffffff22;
+ color:#fff;
+ padding:6px 12px;
+ border-radius:12px;
+ cursor:pointer;
+}
+
+/* ===== SEARCH ===== */
+.searchBox{
+ display:flex;
+ gap:10px;
+ margin-bottom:10px;
+}
+
+input{
+ flex:1;
+ padding:10px;
+ border:none;
+ border-radius:12px;
+ outline:none;
+}
+
+.searchBtn{
+ border:none;
+ background:#ffffff22;
+ color:#fff;
+ padding:10px 14px;
+ border-radius:12px;
+ cursor:pointer;
+}
+
+/* ===== WEATHER CONTENT ===== */
+#weatherBox{
+ flex:1;
+ overflow-y:auto;
+ padding-right:6px;
+ scroll-behavior:smooth;
+
+ /* 🔥 hide ugly scrollbar */
+ scrollbar-width:none;
+}
+#weatherBox::-webkit-scrollbar{
+ display:none;
+}
+
+/* ===== WEATHER UI ===== */
+.current{text-align:center;}
+.temp{font-size:50px;font-weight:bold;}
+
+.hourly{
+ margin-top:15px;
+ display:flex;
+ gap:10px;
+ overflow-x:auto;
+ padding-bottom:5px;
+ scrollbar-width:none;
+}
+.hourly::-webkit-scrollbar{display:none;}
+
+.hour{
+ min-width:70px;
+ text-align:center;
+ padding:10px;
+ border-radius:16px;
+ background:#ffffff12;
+ backdrop-filter:blur(10px);
+ transition:.2s;
+}
+.hour:hover{
+ background:#ffffff22;
+ transform:translateY(-2px);
+}
+
+.daily{margin-top:15px;}
+
+.day{
+ display:flex;
+ justify-content:space-between;
+ padding:10px 4px;
+ border-bottom:1px solid #ffffff18;
+}
+
+/* ===== LOADER ===== */
+.loader{
+ width:35px;height:35px;
+ border-radius:50%;
+ border:4px solid #fff3;
+ border-top:4px solid #fff;
+ margin:20px auto;
+ animation:spin 1s linear infinite;
+}
+
+@keyframes spin{100%{transform:rotate(360deg);}}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">
+<h2>🌦 Weather Forcast</h2>
+<button class="themeBtn" onclick="toggleTheme()">🌙</button>
+</div>
+
+<div class="searchBox">
+<input id="cityInput" placeholder="Search city...">
+<button class="searchBtn" onclick="getWeather()">Search</button>
+</div>
+
+<div id="weatherBox">
+<p>Search a city 🌍</p>
+</div>
+
+</div>
+
+<script>
+const API_KEY="bdeed427906a4216966122733262002";
+
+const body=document.body;
+const weatherBox=document.getElementById("weatherBox");
+const themeBtn=document.querySelector(".themeBtn");
+const input=document.getElementById("cityInput");
+
+/* ===== KEYBOARD ===== */
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter") getWeather();
+ if(e.key==="Escape"){
+  input.value="";
+  weatherBox.innerHTML="<p>Search a city 🌍</p>";
+ }
+});
+
+/* LOAD THEME */
+if(localStorage.getItem("theme")==="dark"){
+ body.classList.add("dark");
+ themeBtn.textContent="☀️";
+}
+
+/* LOAD LAST CITY */
+window.onload=()=>{
+ const last=localStorage.getItem("lastCity");
+ if(last){
+  input.value=last;
+  getWeather();
+ }
+};
+
+function toggleTheme(){
+ body.classList.toggle("dark");
+ if(body.classList.contains("dark")){
+  localStorage.setItem("theme","dark");
+  themeBtn.textContent="☀️";
+ }else{
+  localStorage.setItem("theme","light");
+  themeBtn.textContent="🌙";
+ }
+}
+
+async function getWeather(){
+
+ const city=input.value;
+ if(!city) return;
+
+ localStorage.setItem("lastCity",city);
+ weatherBox.innerHTML=`<div class="loader"></div>`;
+
+ const url=`https://api.weatherapi.com/v1/forecast.json?key=${API_KEY}&q=${city}&days=7&aqi=yes`;
+
+ try{
+  const res=await fetch(url);
+  const data=await res.json();
+
+  if(data.error){
+   weatherBox.innerHTML="City not found ❌";
+   return;
+  }
+
+  updateBackground(data.current.condition.text.toLowerCase());
+
+  let html=`
+   <div class="current">
+    <h3>${data.location.name}, ${data.location.country}</h3>
+    <img src="${data.current.condition.icon}">
+    <div class="temp">${data.current.temp_c}°C</div>
+    <p>${data.current.condition.text}</p>
+   </div>
+  `;
+
+  html+=`<div class="hourly">`;
+  data.forecast.forecastday[0].hour.slice(0,12).forEach(h=>{
+   html+=`
+    <div class="hour">
+     <p>${h.time.split(" ")[1]}</p>
+     <img src="${h.condition.icon}">
+     <p>${h.temp_c}°</p>
+    </div>`;
+  });
+  html+=`</div>`;
+
+  html+=`<div class="daily">`;
+  data.forecast.forecastday.forEach(d=>{
+   html+=`
+    <div class="day">
+     <span>${d.date}</span>
+     <span>${d.day.avgtemp_c}°C</span>
+    </div>`;
+  });
+  html+=`</div>`;
+
+  weatherBox.innerHTML=html;
+
+ }catch{
+  weatherBox.innerHTML="Error loading ⚠️";
+ }
+}
+
+function updateBackground(condition){
+ if(condition.includes("sun")||condition.includes("clear")){
+  body.style.background="linear-gradient(135deg,#f6d365,#fda085)";
+ }
+ else if(condition.includes("rain")){
+  body.style.background="linear-gradient(135deg,#4facfe,#00f2fe)";
+ }
+ else if(condition.includes("cloud")){
+  body.style.background="linear-gradient(135deg,#bdc3c7,#2c3e50)";
+ }
+ else{
+  body.style.background="linear-gradient(135deg,#667eea,#764ba2)";
+ }
+}
+</script>
+
+</body>
+</html>
